@@ -1,6 +1,6 @@
 # Alkamy Code and File Manager
 
-Version 1.0.1 · WordPress Design System (WPDS) · CodeMirror 6 · Jailed File Editor
+Version 1.0.2 · WordPress Design System (WPDS) · CodeMirror 6 · Jailed File Editor
 
 Robust multi-language code snippet manager, conditional targeting engine, PHP circuit breaker, and jailed server File Editor for authorised WordPress administrators (`manage_options` + `unfiltered_html`).
 

@@ -429,7 +429,6 @@ export function ScriptsScreen( { boot }: { boot: BootPayload } ) {
 			{
 				id: 'edit',
 				label: __( 'Edit in Code Editor', 'alkamy-code-and-file-manager' ),
-				isPrimary: true,
 				isEligible: ( item: ScriptItem ) => item.editable,
 				callback: ( selected: ScriptItem[] ) => {
 					if ( selected[ 0 ] ) {
