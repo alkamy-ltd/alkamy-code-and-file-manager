@@ -189,6 +189,7 @@ body.alkamy-cfm-wpds-screen {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
+		max-width: 300px;
 
 		&__row {
 			display: flex;
@@ -200,6 +201,9 @@ body.alkamy-cfm-wpds-screen {
 		&__desc {
 			font-size: 12px;
 			color: var( --wpds-color-foreground-content-neutral-weak, #646970 );
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
 		}
 	}
 

@@ -2,8 +2,10 @@
 .github
 .gitignore
 .distignore
+.wordpress-org
 AGENTS.md
 README.md
+design
 node_modules
 assets/src
 package.json
