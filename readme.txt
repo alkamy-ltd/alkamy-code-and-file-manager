@@ -4,11 +4,11 @@ Tags: code snippets, php snippets, file editor, code editor, conditional logic
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Robust multi-language code snippet manager, conditional targeting engine, PHP circuit breaker, and jailed File Editor built with WPDS and CodeMirror 6.
+Multi-language code snippet manager, conditional targeting engine, PHP circuit breaker, and jailed File Editor built with WPDS and CodeMirror 6.
 
 == Description ==
 
@@ -25,6 +25,9 @@ Robust multi-language code snippet manager, conditional targeting engine, PHP ci
 * **WordPress Abilities API:** Registers read-only inspection abilities (`alkamy-code-and-file-manager/*`) for WordPress 6.9+ and MCP Adapter.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix WordPress Plugin Check (PCP) warnings: unslash/sanitize `alkamy_safe_mode` query parameter and keep `readme.txt` short description under 150 characters.
 
 = 1.0.0 =
 * Initial release of Alkamy Code and File Manager.
