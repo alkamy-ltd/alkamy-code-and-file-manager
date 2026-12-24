@@ -1,0 +1,64 @@
+name: Plugin QA
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    uses: danielk-am/wp-plugin-qa/.github/workflows/static.yml@main
+    with:
+      slug: alkamy-code-and-file-manager
+      main-file: alkamy-code-and-file-manager.php
+      woo: false
+
+  unit-tests:
+    name: PHP Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: zip
+          tools: none
+
+      - name: Run standalone PHP unit tests
+        run: php tests/run-tests.php
+
+  frontend:
+    name: Frontend (typecheck & build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Build WPDS assets
+        run: npm run build
+
+  runtime:
+    needs: [ static, unit-tests, frontend ]
+    uses: danielk-am/wp-plugin-qa/.github/workflows/runtime.yml@main
+    with:
+      slug: alkamy-code-and-file-manager
+      woo: false

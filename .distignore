@@ -1,0 +1,14 @@
+.git
+.github
+.gitignore
+.distignore
+AGENTS.md
+README.md
+node_modules
+assets/src
+package.json
+package-lock.json
+tsconfig.json
+webpack.config.js
+tests
+tools
