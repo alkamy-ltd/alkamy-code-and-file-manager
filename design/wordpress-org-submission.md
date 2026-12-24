@@ -46,7 +46,7 @@ Nearest existing plugins on WordPress.org include File Manager (`wp-file-manager
 
 Reviewer technical facts: makes zero external HTTP requests and includes zero tracking or licence checks. Stores two non-autoloaded options (`alkamy_code_manager_errors`, `alkamy_code_manager_fs_roots`) and two post meta keys on its private CPT. Registers namespaced REST endpoints under `alkamy-code-and-file-manager/v1` gated by `manage_options` + `unfiltered_html`. Front-end JS/CSS in `build/` is compiled from TypeScript/SCSS sources in `assets/src/` using `@wordpress/scripts` (`npm install && npm run build`) and bundles `@wordpress/admin-ui`, `@wordpress/dataviews`, `@wordpress/theme`, `@wordpress/icons`, and CodeMirror 6 (MIT licensed).
 
-Source code and standalone PHP unit tests (`php tests/run-tests.php`, 52 assertions) live at https://github.com/danielk-am/alkamy-code-and-file-manager (flip to public before submitting). To test: activate the plugin, open **Code & Files -> New Snippet** to create an HTML, CSS, JS, or PHP snippet with conditional rules, and open **Code & Files -> File Editor** to browse and edit files inside the jailed `Code Snippets` or `wp-content` roots.
+Source code and standalone PHP unit tests (`php tests/run-tests.php`, 52 assertions) live at https://github.com/alkamy-ltd/alkamy-code-and-file-manager (flip to public before submitting). To test: activate the plugin, open **Code & Files -> New Snippet** to create an HTML, CSS, JS, or PHP snippet with conditional rules, and open **Code & Files -> File Editor** to browse and edit files inside the jailed `Code Snippets` or `wp-content` roots.
 
 ## Listing Assets Included (`.wordpress-org/`)
 
