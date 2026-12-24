@@ -81,7 +81,7 @@ final class SnippetStore {
 			return true;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Emergency recovery query flag; only honoured for administrators once auth is loaded.
-		if ( isset( $_GET['alkamy_safe_mode'] ) && '1' === (string) $_GET['alkamy_safe_mode'] ) {
+		if ( isset( $_GET['alkamy_safe_mode'] ) && '1' === sanitize_key( wp_unslash( $_GET['alkamy_safe_mode'] ) ) ) {
 			if ( function_exists( 'current_user_can' ) && did_action( 'init' ) ) {
 				return current_user_can( 'manage_options' );
 			}

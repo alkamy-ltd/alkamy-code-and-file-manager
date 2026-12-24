@@ -1,6 +1,6 @@
 {
 	"name": "alkamy-code-and-file-manager",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"private": true,
 	"description": "WPDS admin UI and CodeMirror 6 assets for Alkamy Code and File Manager.",
 	"scripts": {
