@@ -4,7 +4,7 @@ Tags: code snippets, php snippets, file editor, code editor, conditional logic
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Multi-language code snippet manager, conditional targeting engine, PHP circuit b
 
 == Description ==
 
-**Alkamy Code and File Manager** brings together a modern WordPress Design System (WPDS) code snippet manager and a jailed server File Editor in one clean, standalone plugin — with zero external requests, zero tracking, and zero locked features.
+**Alkamy Code and File Manager** brings together a modern WordPress Design System (WPDS) code snippet manager and a jailed server File Editor in one clean, standalone plugin — with zero tracking, zero licence keys, and native one-click updates from GitHub Releases.
 
 = Key Features =
 
@@ -50,7 +50,7 @@ Every File Editor request targets an admin-configured root ID and relative path,
 
 = Does this plugin send data to external servers? =
 
-No. All code editing, syntax validation, conditional evaluation, revision history, and file management run strictly on your own WordPress server.
+All code editing, syntax validation, conditional evaluation, revision history, and file management run strictly on your own WordPress server. The built-in WordPress `Update URI` updater checks `api.github.com/repos/alkamy-ltd/alkamy-code-and-file-manager/releases/latest` (cached for 6 hours) solely to detect new GitHub Releases; no tracking or user data is sent.
 
 == Screenshots ==
 
@@ -60,6 +60,10 @@ No. All code editing, syntax validation, conditional evaluation, revision histor
 4. Tools & Safety dashboard with snippet counts, Emergency Safe Mode recovery URL, materialised directory status, and portable JSON import/export.
 
 == Changelog ==
+
+= 1.1.0 =
+* Add native WordPress `Update URI` GitHub Releases updater (`src/GitHubUpdater.php`) for one-click plugin updates and version details directly from `alkamy-ltd/alkamy-code-and-file-manager`.
+* Update `Plugin URI` and distribution links to `https://github.com/alkamy-ltd/alkamy-code-and-file-manager`.
 
 = 1.0.2 =
 * Refine Snippets DataViews title column measure so all columns stay visible without horizontal clipping on standard laptop viewports.

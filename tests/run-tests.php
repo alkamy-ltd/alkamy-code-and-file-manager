@@ -77,9 +77,11 @@ require_once __DIR__ . '/../src/ConditionEvaluator.php';
 require_once __DIR__ . '/../src/SnippetStore.php';
 require_once __DIR__ . '/../src/FileManager.php';
 require_once __DIR__ . '/../src/Runner.php';
+require_once __DIR__ . '/../src/GitHubUpdater.php';
 
 use Alkamy\CodeAndFileManager\ConditionEvaluator;
 use Alkamy\CodeAndFileManager\FileManager;
+use Alkamy\CodeAndFileManager\GitHubUpdater;
 use Alkamy\CodeAndFileManager\PhpValidator;
 use Alkamy\CodeAndFileManager\Runner;
 use Alkamy\CodeAndFileManager\SnippetStore;
@@ -345,6 +347,69 @@ $clean_dir = static function ( string $path ) use ( &$clean_dir ): void {
 	}
 };
 $clean_dir( $tmp_base );
+
+if ( ! defined( 'Alkamy\CodeAndFileManager\SLUG' ) ) {
+	define( 'Alkamy\CodeAndFileManager\SLUG', 'alkamy-code-and-file-manager' );
+}
+
+// ---- 6. GitHubUpdater pure parsing & security invariants ---------------------
+assert_same( '1.1.0', GitHubUpdater::normalize_version( 'v1.1.0' ), 'GitHub tag v1.1.0 normalizes cleanly' );
+assert_same( '2.0.0-rc.1', GitHubUpdater::normalize_version( 'V2.0.0-rc.1' ), 'Prerelease tag normalizes cleanly' );
+assert_same( null, GitHubUpdater::normalize_version( 'not-a-version' ), 'Invalid tag name rejected' );
+
+$valid_release_json = array(
+	'tag_name'     => 'v1.2.0',
+	'draft'        => false,
+	'prerelease'   => false,
+	'html_url'     => 'https://github.com/alkamy-ltd/alkamy-code-and-file-manager/releases/tag/v1.2.0',
+	'published_at' => '2026-12-25T08:00:00Z',
+	'body'         => 'Release notes line 1',
+	'assets'       => array(
+		array(
+			'name'                 => 'checksums.txt',
+			'browser_download_url' => 'https://github.com/alkamy-ltd/alkamy-code-and-file-manager/releases/download/v1.2.0/checksums.txt',
+		),
+		array(
+			'name'                 => 'alkamy-code-and-file-manager-1.2.0.zip',
+			'browser_download_url' => 'https://github.com/alkamy-ltd/alkamy-code-and-file-manager/releases/download/v1.2.0/alkamy-code-and-file-manager-1.2.0.zip',
+		),
+	),
+);
+$parsed_release = GitHubUpdater::parse_release_payload( $valid_release_json );
+assert_true( is_array( $parsed_release ), 'Valid GitHub release parses cleanly' );
+assert_same( '1.2.0', $parsed_release['version'], 'Parsed release version matches' );
+assert_same(
+	'https://github.com/alkamy-ltd/alkamy-code-and-file-manager/releases/download/v1.2.0/alkamy-code-and-file-manager-1.2.0.zip',
+	$parsed_release['package'],
+	'Exact release ZIP asset selected'
+);
+
+$update_payload = GitHubUpdater::build_update_payload( $parsed_release, '1.1.0' );
+assert_true( is_array( $update_payload ) && '1.2.0' === $update_payload['version'], 'Newer release returns update payload' );
+assert_same( false, GitHubUpdater::build_update_payload( $parsed_release, '1.2.0' ), 'Equal version returns false' );
+assert_same( false, GitHubUpdater::build_update_payload( $parsed_release, '1.3.0' ), 'Older remote version returns false' );
+
+$draft_release = array_merge( $valid_release_json, array( 'draft' => true ) );
+assert_same( null, GitHubUpdater::parse_release_payload( $draft_release ), 'Draft release is ignored' );
+
+$pre_release = array_merge( $valid_release_json, array( 'prerelease' => true ) );
+assert_same( null, GitHubUpdater::parse_release_payload( $pre_release ), 'Prerelease is ignored' );
+
+$no_zip_release = array_merge( $valid_release_json, array( 'assets' => array() ) );
+assert_same( null, GitHubUpdater::parse_release_payload( $no_zip_release ), 'Release without attached ZIP asset is ignored (never uses zipball)' );
+
+$spoofed_zip_release = array_merge(
+	$valid_release_json,
+	array(
+		'assets' => array(
+			array(
+				'name'                 => 'alkamy-code-and-file-manager-1.2.0.zip',
+				'browser_download_url' => 'https://evil.example/alkamy-code-and-file-manager-1.2.0.zip',
+			),
+		),
+	)
+);
+assert_same( null, GitHubUpdater::parse_release_payload( $spoofed_zip_release ), 'Asset URL outside alkamy-ltd repo is rejected' );
 
 echo sprintf( "Alkamy Code and File Manager unit tests: %d passed, %d failed.\n", $passed, $failed );
 exit( $failed > 0 ? 1 : 0 );
