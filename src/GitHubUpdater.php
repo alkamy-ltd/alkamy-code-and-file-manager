@@ -134,8 +134,6 @@ final class GitHubUpdater {
 		$info->tested         = self::TESTED_WP;
 		$info->last_updated   = $release['published_at'];
 		$info->download_link  = $release['package'];
-		$info->icons          = self::get_asset_icons();
-		$info->banners        = self::get_asset_banners();
 		$info->sections       = array(
 			'description' => '<p>' . esc_html__(
 				'Multi-language code snippet manager, conditional targeting engine, PHP circuit breaker, and jailed File Editor built with WPDS and CodeMirror 6.',
@@ -345,35 +343,6 @@ final class GitHubUpdater {
 			'tested'       => self::TESTED_WP,
 			'requires'     => self::REQUIRES_WP,
 			'requires_php' => self::REQUIRES_PHP,
-			'icons'        => self::get_asset_icons(),
-			'banners'      => self::get_asset_banners(),
-		);
-	}
-
-	/**
-	 * Raw GitHub URLs for plugin icons displayed in the WordPress updater UI.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function get_asset_icons(): array {
-		$base = 'https://raw.githubusercontent.com/' . self::REPO . '/main/.wordpress-org';
-		return array(
-			'svg' => $base . '/icon.svg',
-			'2x'  => $base . '/icon-256x256.png',
-			'1x'  => $base . '/icon-128x128.png',
-		);
-	}
-
-	/**
-	 * Raw GitHub URLs for plugin banners displayed in the details modal.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function get_asset_banners(): array {
-		$base = 'https://raw.githubusercontent.com/' . self::REPO . '/main/.wordpress-org';
-		return array(
-			'high' => $base . '/banner-1544x500.png',
-			'low'  => $base . '/banner-772x250.png',
 		);
 	}
 }
