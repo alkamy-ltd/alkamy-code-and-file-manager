@@ -57,8 +57,93 @@ jobs:
         run: npm run build
 
   runtime:
+    name: Runtime (PHP 8.3 / WP latest / PCP self-hosted)
     needs: [ static, unit-tests, frontend ]
-    uses: danielk-am/wp-plugin-qa/.github/workflows/runtime.yml@main
-    with:
-      slug: alkamy-code-and-file-manager
-      woo: false
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: wordpress
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - name: Checkout QA kit
+        uses: actions/checkout@v4
+        with:
+          repository: danielk-am/wp-plugin-qa
+          path: wpqa-kit
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, mbstring, dom, zip, gd, curl
+          tools: wp-cli
+
+      - name: Build distributable package
+        run: |
+          set -euo pipefail
+          SLUG='alkamy-code-and-file-manager'
+          mkdir -p "dist/$SLUG"
+          RSYNC_ARGS=(
+            -a
+            --exclude='.git' --exclude='.github' --exclude='.wordpress-org'
+            --exclude='.gitignore' --exclude='.distignore' --exclude='.DS_Store'
+            --exclude='.editorconfig' --exclude='.gitattributes'
+            --exclude='design' --exclude='docs' --exclude='tests'
+            --exclude='bin' --exclude='node_modules'
+          )
+          if [ -f "plugin/.distignore" ]; then
+            grep -vE '^\s*(#|$)' "plugin/.distignore" > /tmp/wpqa-distignore.txt || true
+            RSYNC_ARGS+=(--exclude-from=/tmp/wpqa-distignore.txt)
+          fi
+          rsync "${RSYNC_ARGS[@]}" "plugin/" "dist/$SLUG/"
+          (cd dist && zip -qr "../$SLUG.zip" "$SLUG")
+
+      - name: Install disposable WordPress and activate plugin
+        run: |
+          set -euo pipefail
+          SLUG='alkamy-code-and-file-manager'
+          mkdir wp
+          wp core download --path=wp --version=latest
+          wp config create --path=wp --dbname=wordpress --dbuser=root --dbpass=wordpress --dbhost=127.0.0.1:3306
+          wp config set DISABLE_WP_CRON true --raw --path=wp
+          wp config set WP_DEBUG true --raw --path=wp
+          wp config set WP_DEBUG_LOG true --raw --path=wp
+          wp config set WP_DEBUG_DISPLAY false --raw --path=wp
+          wp core install --path=wp --url=http://127.0.0.1:8899 --title=QA --admin_user=admin --admin_password=qa-disposable-only --admin_email=qa@example.invalid --skip-email
+          rm -rf "wp/wp-content/plugins/$SLUG"
+          cp -R "dist/$SLUG" "wp/wp-content/plugins/$SLUG"
+          wp plugin activate "$SLUG" --path=wp
+          wp plugin is-installed "$SLUG" --path=wp
+
+      - name: Plugin Check (PCP) excluding .org-only plugin_updater check
+        run: |
+          set -euo pipefail
+          SLUG='alkamy-code-and-file-manager'
+          wp plugin install plugin-check --activate --path=wp
+          php -S 127.0.0.1:8899 -t wp > pcp-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8899/wp-login.php > /dev/null; then break; fi
+            sleep 1
+          done
+          set +e
+          wp plugin check "$SLUG" --path=wp --require=wp/wp-content/plugins/plugin-check/cli.php --exclude-checks=plugin_updater --format=json > plugin-check.json 2> plugin-check.stderr
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then cat plugin-check.stderr; fi
+          php wpqa-kit/bin/ci-plugin-check.php plugin-check.json "$SLUG"

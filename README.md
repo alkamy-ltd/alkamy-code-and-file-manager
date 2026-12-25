@@ -1,6 +1,6 @@
 # Alkamy Code and File Manager
 
-Version 1.0.2 · WordPress Design System (WPDS) · CodeMirror 6 · Jailed File Editor
+Version 1.1.0 · WordPress Design System (WPDS) · CodeMirror 6 · Jailed File Editor · GitHub Releases Auto-Updates
 
 Robust multi-language code snippet manager, conditional targeting engine, PHP circuit breaker, and jailed server File Editor for authorised WordPress administrators (`manage_options` + `unfiltered_html`).
 
@@ -17,6 +17,14 @@ Robust multi-language code snippet manager, conditional targeting engine, PHP ci
   - Four server-routed non-SPA screens under the top-level **Code & Files** menu (`Snippets`, 2-column `Snippet Editor`, `File Editor`, `Tools & Safety`) built with `@wordpress/admin-ui` `Page`, root `@wordpress/dataviews`, `@wordpress/theme` tokens, CodeMirror 6, and the canonical Alkamy brand footer.
 - **REST API & WordPress Abilities (`src/RestController.php`, `src/Abilities.php`):**
   - Namespaced `alkamy-code-and-file-manager/v1` REST API and WordPress 6.9+ read-only Abilities API integration.
+- **Native GitHub Releases Updater (`src/GitHubUpdater.php`):**
+  - Uses WordPress's built-in `Update URI` (`update_plugins_github.com`) and `plugins_api` hooks to check `alkamy-ltd/alkamy-code-and-file-manager` GitHub Releases (6-hour site transient cache, verified built `.zip` assets only, cleared on upgrade and `Dashboard -> Updates -> Check again`).
+
+## Installation & Updates
+
+1. Download the latest built `alkamy-code-and-file-manager-<version>.zip` from [GitHub Releases](https://github.com/alkamy-ltd/alkamy-code-and-file-manager/releases).
+2. In WordPress admin, go to **Plugins -> Add New Plugin -> Upload Plugin**, upload the ZIP, and activate.
+3. Subsequent releases appear natively in **Plugins** and **Dashboard -> Updates** for one-click updates.
 
 ## Development, Testing & Build
 
