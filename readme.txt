@@ -4,7 +4,7 @@ Tags: code snippets, php snippets, file editor, code editor, conditional logic
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,9 @@ All code editing, syntax validation, conditional evaluation, revision history, a
 4. Tools & Safety dashboard with snippet counts, Emergency Safe Mode recovery URL, materialised directory status, and portable JSON import/export.
 
 == Changelog ==
+
+= 1.1.1 - 2026-12-27 =
+* Docked the plugin footer flush (0px vertical gap) directly above WordPress's #wpfooter across short and tall screens in both Alkamy Admin Shell and stock wp-admin.
 
 = 1.1.0 =
 * Add native WordPress `Update URI` GitHub Releases updater (`src/GitHubUpdater.php`) for one-click plugin updates and version details directly from `alkamy-ltd/alkamy-code-and-file-manager`.

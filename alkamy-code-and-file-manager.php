@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/alkamy-ltd/alkamy-code-and-file-manager
  * Update URI:        https://github.com/alkamy-ltd/alkamy-code-and-file-manager
  * Description:       Robust multi-language code snippet manager, conditional targeting engine, PHP circuit breaker, and jailed File Editor built with WPDS and CodeMirror 6.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Alkamy
@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 const TYPE    = 'alkamy_code_snippet';
 const SLUG    = 'alkamy-code-and-file-manager';
 const TITLE   = 'Alkamy Code and File Manager';
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 
 /**
  * Record Code and File Manager events safely.
