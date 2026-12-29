@@ -4,7 +4,7 @@ Tags: code snippets, php snippets, file editor, code editor, conditional logic
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,6 +60,11 @@ All code editing, syntax validation, conditional evaluation, revision history, a
 4. Tools & Safety dashboard with snippet counts, Emergency Safe Mode recovery URL, materialised directory status, and portable JSON import/export.
 
 == Changelog ==
+
+= 1.2.0 - 2026-12-29 =
+* Add generic, non-destructive, idempotent `LegacyCptAdapter` migrator (`src/Migration/Adapters/LegacyCptAdapter.php`) supporting custom CPT/meta and option-group sources with selective ID filtering, `--dry-run`, and disabled-by-default safety.
+* Add deterministic WP-CLI commands (`wp alkamy-code schema|list|get|migrate legacy-cpt`).
+* Add `.woodpecker.yml` for self-hosted CI.
 
 = 1.1.1 - 2026-12-27 =
 * Docked the plugin footer flush (0px vertical gap) directly above WordPress's #wpfooter across short and tall screens in both Alkamy Admin Shell and stock wp-admin.

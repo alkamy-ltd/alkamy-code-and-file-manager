@@ -78,10 +78,12 @@ require_once __DIR__ . '/../src/SnippetStore.php';
 require_once __DIR__ . '/../src/FileManager.php';
 require_once __DIR__ . '/../src/Runner.php';
 require_once __DIR__ . '/../src/GitHubUpdater.php';
+require_once __DIR__ . '/../src/Migration/Adapters/LegacyCptAdapter.php';
 
 use Alkamy\CodeAndFileManager\ConditionEvaluator;
 use Alkamy\CodeAndFileManager\FileManager;
 use Alkamy\CodeAndFileManager\GitHubUpdater;
+use Alkamy\CodeAndFileManager\Migration\Adapters\LegacyCptAdapter;
 use Alkamy\CodeAndFileManager\PhpValidator;
 use Alkamy\CodeAndFileManager\Runner;
 use Alkamy\CodeAndFileManager\SnippetStore;
@@ -410,6 +412,133 @@ $spoofed_zip_release = array_merge(
 	)
 );
 assert_same( null, GitHubUpdater::parse_release_payload( $spoofed_zip_release ), 'Asset URL outside alkamy-ltd repo is rejected' );
+
+// ---- 7. LegacyCptAdapter pure mapping & safety invariants -------------------
+assert_same( array( 101, 202, 303 ), LegacyCptAdapter::parse_id_list( '101, 202, 0, -5, abc, 202, 303' ), 'parse_id_list extracts unique positive IDs only' );
+assert_same( array(), LegacyCptAdapter::parse_id_list( '' ), 'parse_id_list handles empty string' );
+
+// Legacy CPT record with pages => null (coerces cleanly to sitewide '') and active enabled='on'.
+$mapped_null_pages = LegacyCptAdapter::map_post_record(
+	array(
+		'ID'          => 101,
+		'post_title'  => 'Sample Lead Listener',
+		'post_name'   => 'sample-lead-listener',
+		'post_status' => 'publish',
+		'menu_order'  => 2,
+	),
+	array(
+		'enabled'  => 'on',
+		'position' => 'footer',
+		'pages'    => null,
+		'code'     => '<script>window.dataLayer = window.dataLayer || [];</script>',
+	),
+	'legacy-snippets'
+);
+assert_same( 'legacy-snippets:101', $mapped_null_pages['source_key'], 'Source key encodes source tag and CPT ID' );
+assert_same( true, $mapped_null_pages['source_enabled'], 'Legacy enabled=on flagged as source_enabled' );
+assert_same( '', $mapped_null_pages['meta']['pages'], 'Legacy pages=null coerces cleanly to sitewide empty string' );
+assert_same( 'html', $mapped_null_pages['meta']['language'], 'Legacy record defaults to html for verbatim output' );
+assert_same( 9999, $mapped_null_pages['meta']['priority'], 'Legacy footer snippet keeps priority 9999' );
+assert_same( '', $mapped_null_pages['meta']['enabled'], 'Normalised preview stays disabled until build_target_meta' );
+
+// Default import keeps snippet disabled; explicit preserve_enabled enables valid HTML record.
+$meta_safe_default = LegacyCptAdapter::build_target_meta( $mapped_null_pages, false );
+assert_same( '', $meta_safe_default['meta']['enabled'], 'build_target_meta disables by default' );
+$meta_preserve = LegacyCptAdapter::build_target_meta( $mapped_null_pages, true );
+assert_same( 'on', $meta_preserve['meta']['enabled'], 'build_target_meta enables valid record when preserve_enabled=true' );
+
+// Mixed <link> + <style> header record preserves verbatim html output and normalised CSV page IDs.
+$mapped_header = LegacyCptAdapter::map_post_record(
+	array(
+		'ID'          => 102,
+		'post_title'  => 'Sample Preload Header',
+		'post_name'   => 'sample-preload-header',
+		'post_status' => 'publish',
+		'menu_order'  => 0,
+	),
+	array(
+		'enabled'  => 'on',
+		'position' => 'header',
+		'pages'    => '501, 502',
+		'code'     => '<link rel="preload" as="font" href="https://example.com/font.woff2"><style>.hero{min-height:100svh}</style>',
+	),
+	'legacy-snippets'
+);
+assert_same( '501,502', $mapped_header['meta']['pages'], 'Valid CSV page IDs normalised cleanly' );
+assert_same( 99, $mapped_header['meta']['priority'], 'Legacy header snippet keeps priority 99' );
+assert_same( 'html', $mapped_header['meta']['language'], 'Mixed link+style snippet stays html' );
+
+// Malformed page restriction clears pages AND refuses auto-enable even with preserve_enabled=true.
+$mapped_bad_pages = LegacyCptAdapter::map_post_record(
+	array(
+		'ID'          => 103,
+		'post_title'  => 'Malformed Pages Snippet',
+		'post_status' => 'publish',
+	),
+	array(
+		'enabled'  => 'on',
+		'position' => 'footer',
+		'pages'    => 'abc, 0',
+		'code'     => '<script>console.log(1);</script>',
+	),
+	'legacy-snippets'
+);
+assert_true( $mapped_bad_pages['pages_invalid'], 'Malformed legacy pages flagged' );
+assert_same( '', $mapped_bad_pages['meta']['pages'], 'Malformed legacy pages cleared' );
+$bad_pages_built = LegacyCptAdapter::build_target_meta( $mapped_bad_pages, true );
+assert_same( '', $bad_pages_built['meta']['enabled'], 'Malformed pages snippet forced disabled even with preserve_enabled=true' );
+
+// Invalid PHP snippet forced disabled even with preserve_enabled=true.
+$mapped_bad_php = LegacyCptAdapter::map_post_record(
+	array(
+		'ID'          => 104,
+		'post_title'  => 'Broken PHP Snippet',
+		'post_status' => 'publish',
+	),
+	array(
+		'enabled'  => 'on',
+		'language' => 'php',
+		'scope'    => 'everywhere',
+		'code'     => "function broken( {\n",
+	),
+	'legacy-snippets'
+);
+$bad_php_built = LegacyCptAdapter::build_target_meta( $mapped_bad_php, true );
+assert_same( '', $bad_php_built['meta']['enabled'], 'Broken PHP snippet forced disabled even with preserve_enabled=true' );
+
+// Legacy option row fallback.
+$mapped_opt = LegacyCptAdapter::map_option_row(
+	array(
+		'enabled'     => false,
+		'position'    => 'header',
+		'pages'       => '',
+		'description' => 'Sample Legacy Tag',
+		'code'        => '<!-- G-XXXXXXXXXX -->',
+	),
+	4,
+	'legacy_code_options'
+);
+assert_same( 'legacy_code_options:4', $mapped_opt['source_key'], 'Option fallback encodes option key and row index' );
+assert_same( 'Sample Legacy Tag', $mapped_opt['title'], 'Option fallback uses description as title' );
+assert_same( false, $mapped_opt['source_enabled'], 'Disabled option row maps source_enabled=false' );
+
+// Selection & filtering logic (ids, exclude_ids, include_disabled, auto-draft, empty_code).
+assert_same( false, LegacyCptAdapter::should_include_record( $mapped_opt, array() )['include'], 'Disabled record skipped by default' );
+assert_same( 'disabled_in_source', LegacyCptAdapter::should_include_record( $mapped_opt, array() )['reason'], 'Disabled skip reason is explicit' );
+assert_same( true, LegacyCptAdapter::should_include_record( $mapped_opt, array( 'include_disabled' => true ) )['include'], 'Disabled record included when requested' );
+assert_same( false, LegacyCptAdapter::should_include_record( $mapped_header, array( 'ids' => array( 101 ) ) )['include'], 'Unselected ID skipped' );
+assert_same( true, LegacyCptAdapter::should_include_record( $mapped_header, array( 'ids' => array( 102 ) ) )['include'], 'Selected ID included' );
+assert_same( false, LegacyCptAdapter::should_include_record( $mapped_header, array( 'exclude_ids' => array( 102 ) ) )['include'], 'Excluded ID skipped' );
+$auto_draft = LegacyCptAdapter::map_post_record(
+	array(
+		'ID'          => 105,
+		'post_title'  => 'Auto Draft',
+		'post_status' => 'auto-draft',
+	),
+	array(),
+	'legacy-snippets'
+);
+assert_same( false, LegacyCptAdapter::should_include_record( $auto_draft, array( 'include_disabled' => true ) )['include'], 'Empty auto-draft skipped' );
 
 echo sprintf( "Alkamy Code and File Manager unit tests: %d passed, %d failed.\n", $passed, $failed );
 exit( $failed > 0 ? 1 : 0 );

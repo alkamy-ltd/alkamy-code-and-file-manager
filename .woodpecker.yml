@@ -1,0 +1,15 @@
+when:
+  - event: [push, pull_request, manual]
+
+steps:
+  - name: php
+    image: php:8.2-cli
+    commands:
+      - find . -type f -name '*.php' ! -path './vendor/*' -exec sh -ec 'for file do php -l "$file" >/dev/null; done' sh {} +
+      - php tests/run-tests.php
+  - name: frontend
+    image: node:22-bookworm-slim
+    commands:
+      - npm ci --no-audit --no-fund
+      - npm run typecheck
+      - npm run build
