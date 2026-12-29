@@ -4,7 +4,7 @@
  * Plugin URI:        https://github.com/alkamy-ltd/alkamy-code-and-file-manager
  * Update URI:        https://github.com/alkamy-ltd/alkamy-code-and-file-manager
  * Description:       Robust multi-language code snippet manager, conditional targeting engine, PHP circuit breaker, and jailed File Editor built with WPDS and CodeMirror 6.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.6
  * Requires PHP:      8.1
  * Author:            Alkamy
@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 const TYPE    = 'alkamy_code_snippet';
 const SLUG    = 'alkamy-code-and-file-manager';
 const TITLE   = 'Alkamy Code and File Manager';
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 
 /**
  * Record Code and File Manager events safely.
@@ -137,8 +137,11 @@ require_once __DIR__ . '/src/RestController.php';
 require_once __DIR__ . '/src/AdminScreen.php';
 require_once __DIR__ . '/src/Abilities.php';
 require_once __DIR__ . '/src/GitHubUpdater.php';
+require_once __DIR__ . '/src/Migration/Adapters/LegacyCptAdapter.php';
+require_once __DIR__ . '/src/Cli.php';
 
 ( new RestController() )->register_hooks();
 ( new AdminScreen( __DIR__, plugin_dir_url( __FILE__ ), VERSION ) )->register_hooks();
 ( new Abilities() )->register_hooks();
 ( new GitHubUpdater( __FILE__, VERSION ) )->register_hooks();
+Cli::register();
