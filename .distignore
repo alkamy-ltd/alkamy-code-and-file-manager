@@ -2,6 +2,7 @@
 .github
 .gitignore
 .distignore
+.woodpecker.yml
 .wordpress-org
 AGENTS.md
 README.md

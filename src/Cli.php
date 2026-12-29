@@ -49,8 +49,8 @@ final class Cli {
 		$payload = array(
 			'plugin'    => SLUG,
 			'version'   => VERSION,
-			'post_type' => TYPE,
-			'meta_key'  => '_alkamy_code_snippet',
+			'post_type'        => TYPE,
+			'snippet_meta_key' => '_alkamy_code_snippet',
 			'languages' => SnippetStore::LANGUAGES,
 			'positions' => SnippetStore::POSITIONS,
 			'scopes'    => SnippetStore::SCOPES,
@@ -268,7 +268,7 @@ final class Cli {
 		$config = array(
 			'source'           => $source,
 			'post_type'        => (string) ( $assoc_args['post-type'] ?? '' ),
-			'meta_key'         => (string) ( $assoc_args['meta-key'] ?? '' ),
+			'source_meta_key'  => (string) ( $assoc_args['meta-key'] ?? '' ),
 			'revisions_key'    => (string) ( $assoc_args['revisions-key'] ?? '' ),
 			'option_key'       => (string) ( $assoc_args['option-key'] ?? '' ),
 			'option_group_key' => (string) ( $assoc_args['option-group-key'] ?? 'scripts' ),

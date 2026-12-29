@@ -266,7 +266,7 @@ final class LegacyCptAdapter {
 		}
 
 		$post_type = sanitize_key( (string) ( $config['post_type'] ?? '' ) );
-		$meta_key  = trim( (string) ( $config['meta_key'] ?? '' ) );
+		$meta_key  = trim( (string) ( $config['source_meta_key'] ?? $config['meta_key'] ?? '' ) );
 		$rev_key   = trim( (string) ( $config['revisions_key'] ?? '' ) );
 
 		if ( '' === $post_type || '' === $meta_key ) {
